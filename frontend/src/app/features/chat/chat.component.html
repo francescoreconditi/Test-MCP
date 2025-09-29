@@ -1,0 +1,101 @@
+<div class="chat-container">
+  <!-- Header -->
+  <header class="chat-header">
+    <h1>🤖 OpenAI MCP Chatbot</h1>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="generateSummary()" [disabled]="!currentSession || messages.length === 0">
+        📝 Generate Summary
+      </button>
+      <button class="btn btn-secondary" (click)="showMcpPanel = !showMcpPanel">
+        🔧 MCP Tools {{ showMcpPanel ? '▼' : '▶' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- MCP Panel -->
+  <div class="mcp-panel" *ngIf="showMcpPanel">
+    <h3>MCP Servers</h3>
+    <div class="mcp-toggle">
+      <label>
+        <input type="checkbox" [(ngModel)]="useMcp" />
+        Enable MCP Tools
+      </label>
+    </div>
+    <div class="mcp-servers" *ngIf="useMcp">
+      <div class="server-item" *ngFor="let server of mcpServers">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="enabledServers.includes(server.name)"
+            (change)="toggleMcpServer(server.name)"
+            [disabled]="!server.connected"
+          />
+          <span [class.disabled]="!server.connected">
+            {{ server.name }}
+            <span class="server-status" [class.connected]="server.connected">
+              {{ server.connected ? '✓' : '✗' }}
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="chat-content">
+    <!-- Messages -->
+    <div class="messages-container">
+      <div class="message" *ngFor="let msg of messages" [class.user-message]="msg.role === 'user'" [class.assistant-message]="msg.role === 'assistant'">
+        <div class="message-role">{{ msg.role === 'user' ? '👤' : '🤖' }}</div>
+        <div class="message-content">
+          <pre>{{ msg.content }}</pre>
+          <span class="streaming-cursor" *ngIf="msg.isStreaming">▋</span>
+        </div>
+      </div>
+
+      <!-- Tool Approval Requests -->
+      <div *ngFor="let request of pendingToolApprovals">
+        <app-tool-approval
+          [request]="request"
+          (approve)="approveToolCall($event)"
+          (reject)="rejectToolCall($event)"
+        ></app-tool-approval>
+      </div>
+
+      <!-- Loading indicator -->
+      <div class="loading" *ngIf="isStreaming && messages.length === 0">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- Summary Modal -->
+    <div class="summary-modal" *ngIf="showSummary" (click)="showSummary = false">
+      <div class="summary-content" (click)="$event.stopPropagation()">
+        <div class="summary-header">
+          <h2>Conversation Summary</h2>
+          <button class="btn-close" (click)="showSummary = false">✕</button>
+        </div>
+        <app-html-preview [html]="summaryHtml"></app-html-preview>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input-container">
+    <textarea
+      class="chat-input"
+      [(ngModel)]="userInput"
+      (keypress)="onKeyPress($event)"
+      placeholder="Type your message... (Enter to send, Shift+Enter for new line)"
+      rows="3"
+      [disabled]="isStreaming || !currentSession"
+    ></textarea>
+    <button
+      class="btn btn-primary send-btn"
+      (click)="sendMessage()"
+      [disabled]="!userInput.trim() || isStreaming || !currentSession"
+    >
+      {{ isStreaming ? 'Sending...' : 'Send' }}
+    </button>
+  </div>
+</div>

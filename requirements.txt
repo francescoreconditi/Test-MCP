@@ -1,0 +1,51 @@
+# Core Framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+pydantic-settings==2.5.2
+
+# OpenAI Integration
+openai==1.54.0
+
+# OpenAI Agents SDK (MCP Integration)
+# Note: Install from GitHub when available
+# agents @ git+https://github.com/openai/openai-agents-sdk-python.git
+
+# Database
+sqlalchemy==2.0.35
+alembic==1.13.3
+aiosqlite==0.20.0  # SQLite async support (for development)
+# psycopg2-binary==2.9.9  # PostgreSQL (uncomment for production)
+# asyncpg==0.29.0  # PostgreSQL async (uncomment for production)
+
+# Security & Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.12
+cryptography==43.0.1
+
+# CORS & Middleware
+python-cors==1.0.0
+
+# Caching
+redis==5.0.8
+aiocache==0.12.2
+
+# Logging & Monitoring
+structlog==24.4.0
+python-json-logger==2.0.7
+
+# Utils
+python-dotenv==1.0.1
+aiofiles==24.1.0
+httpx==0.27.2
+tenacity==9.0.0
+
+# MCP Python SDK (optional, for custom servers)
+mcp==1.0.0
+
+# Date & Time
+python-dateutil==2.9.0
+
+# Validation
+email-validator==2.2.0
